@@ -1,0 +1,102 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Account {
+  id           String        @id @default(cuid())
+  name         String
+  type         String
+  balance      Float         @default(0)
+  currency     String        @default("RUB")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+}
+
+model Category {
+  id           String        @id @default(cuid())
+  name         String
+  parentId     String?
+  keywords     String?
+  colorHex     String        @default("#3B82F6")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          String    @id @default(cuid())
+  amount      Float
+  type        String
+  accountId   String
+  categoryId  String?
+  fundId      String?
+  description String?
+  status      String    @default("CONFIRMED") // "CONFIRMED" | "PENDING_REVIEW"
+  date        DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  category    Category? @relation(fields: [categoryId], references: [id])
+  fund        SinkingFund? @relation(fields: [fundId], references: [id])
+  account     Account   @relation(fields: [accountId], references: [id])
+}
+
+model Goal {
+  id               String   @id @default(cuid())
+  name             String
+  targetAmount     Float
+  currentAmount    Float    @default(0)
+  weightPercentage Float    @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model EssentialPayment {
+  id            String    @id @default(cuid())
+  name          String
+  amount        Float
+  dayOfMonth    Int
+  linkedIncome  String    @default("salary")
+  lastPaidDate  DateTime?
+  lastPaidMonth String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model SinkingFund {
+  id              String   @id @default(cuid())
+  name             String
+  balance         Float    @default(0)
+  icon            String?
+  allocationType  String   @default("PERCENT")
+  allocationValue Float    @default(0)
+  colorHex        String   @default("#3B82F6")
+  keywords        String?  @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  transactions    Transaction[]
+}
+
+model SystemSettings {
+  id          Int     @id @default(1)
+  advanceDate Int     @default(20)
+  salaryDate  Int     @default(5)
+  stealthMode Boolean @default(false)
+}
+
+model Debt {
+  id             String   @id @default(cuid())
+  name           String
+  amount         Float
+  minimumPayment Float    @default(0)
+  termMonths     Int?
+  type           String   // 'GRACE' | 'CREDIT'
+  dueDate        DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
